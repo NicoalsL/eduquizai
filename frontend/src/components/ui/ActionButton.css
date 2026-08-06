@@ -1,0 +1,67 @@
+.btn {
+  position: relative;
+  display: inline-block;
+  margin-bottom: 5px;
+  border-radius: var(--radius-full);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.btn-shadow {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+}
+
+.btn-front {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  min-height: 44px;
+  padding: 0 var(--space-5);
+  border-radius: inherit;
+  font-family: inherit;
+  font-weight: 700;
+  font-size: 0.95rem;
+  transform: translateY(-5px);
+  transition: transform 150ms var(--ease-standard);
+  will-change: transform;
+}
+
+.btn:active .btn-front {
+  transform: translateY(-1px);
+  transition-duration: 40ms;
+}
+
+.btn:focus-visible {
+  outline: 3px solid var(--color-focus);
+  outline-offset: 2px;
+}
+
+.btn-outline .btn-shadow {
+  background-color: var(--color-indigo);
+}
+
+.btn-outline .btn-front {
+  background-color: var(--color-surface);
+  color: var(--color-indigo);
+  box-shadow: inset 0 0 0 2px var(--color-indigo);
+}
+
+.btn-outline:hover .btn-front {
+  background-color: var(--color-surface-muted);
+}
+
+.btn-primary .btn-shadow {
+  background-color: var(--color-indigo-active);
+}
+
+.btn-primary .btn-front {
+  background-color: var(--color-indigo);
+  color: var(--color-porcelain);
+}
+
+.btn-primary:hover .btn-front {
+  background-color: var(--color-indigo-hover);
+}

@@ -1,0 +1,74 @@
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("../assets/fonts/NunitoSans-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+:root {
+  /* Marque */
+  --color-indigo: #4F46E5;
+  --color-rose: #FF6978;
+  --color-porcelain: #FFFCF9;
+
+  /* Surfaces et textes */
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F6F1F8;
+  --color-text: #241332;
+  --color-text-muted: #655A6F;
+  --color-border: #87758F;
+  --color-border-subtle: #DDD5E3;
+
+  /* États sémantiques */
+  --color-success: #166534;
+  --color-warning: #92400E;
+  --color-error: #B42318;
+  --color-info: #1D4ED8;
+  --color-focus: #7C3AED;
+
+  /* États interactifs */
+  --color-indigo-hover: #433CC3;
+  --color-indigo-active: #3731A0;
+  --color-rose-hover: #FF5265;
+  --color-disabled-bg: #E9E2EC;
+  --color-disabled-text: #655A6F;
+
+  --font-sans: "Nunito Sans", system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Espacements */
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+
+  /* Arrondis et ombres */
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 2px rgb(36 19 50 / 0.08);
+  --shadow-md: 0 6px 18px rgb(36 19 50 / 0.12);
+  --shadow-lg: 0 18px 40px rgb(36 19 50 / 0.16);
+
+  /* Mouvement */
+  --duration-fast: 120ms;
+  --duration-normal: 180ms;
+  --duration-slow: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+}
