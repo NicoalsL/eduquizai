@@ -1,4 +1,5 @@
-import type { AnchorHTMLAttributes, ButtonHTMLAttributes, ReactNode } from "react";
+import type { ButtonHTMLAttributes, ReactNode } from "react";
+import { Link, type LinkProps } from "react-router";
 import "./ActionButton.css";
 
 type ActionButtonVariant = "primary" | "outline";
@@ -8,11 +9,10 @@ type ActionButtonOwnProps = {
   children: ReactNode;
 };
 
-type ActionButtonAsLink = ActionButtonOwnProps &
-  AnchorHTMLAttributes<HTMLAnchorElement> & { href: string };
+type ActionButtonAsLink = ActionButtonOwnProps & LinkProps & { to: string };
 
 type ActionButtonAsButton = ActionButtonOwnProps &
-  ButtonHTMLAttributes<HTMLButtonElement> & { href?: never };
+  ButtonHTMLAttributes<HTMLButtonElement> & { to?: never };
 
 type ActionButtonProps = ActionButtonAsLink | ActionButtonAsButton;
 
@@ -26,11 +26,11 @@ export default function ActionButton({ variant = "primary", children, className,
     </>
   );
 
-  if (rest.href) {
+  if (rest.to) {
     return (
-      <a className={classes} {...(rest as AnchorHTMLAttributes<HTMLAnchorElement>)}>
+      <Link className={classes} {...(rest as LinkProps)}>
         {content}
-      </a>
+      </Link>
     );
   }
 

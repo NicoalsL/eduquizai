@@ -1,13 +1,8 @@
-import Navbar from "./components/layout/Navbar"
+import { RouterProvider } from "react-router";
+import { router } from "./app/router";
 
 function App() {
-
-  return (
-    <>
-      <Navbar />
-    </>
-
-  )
+  return <RouterProvider router={router} />;
 }
 
-export default App
+export default App;
