@@ -134,6 +134,9 @@ Le tableau de bord affiche :
 | Gestionnaire de paquets | npm |
 | Langage | TypeScript |
 | Front-end | React, Vite, Tailwind CSS |
+| Routage front-end | React Router |
+| Typographie | Nunito Sans auto-hébergée, avec polices système en secours |
+| Icônes | Lucide React |
 | Formulaires | React Hook Form et Zod |
 | Markdown | React Markdown, GFM et nettoyage strict du HTML |
 | Animations | CSS et Motion pour React lorsque nécessaire |
@@ -164,12 +167,44 @@ eduquizai/
 ├── frontend/
 │   ├── src/
 │   │   ├── app/
+│   │   │   ├── router.tsx
+│   │   │   └── providers.tsx
+│   │   ├── assets/
+│   │   │   ├── brand/
+│   │   │   ├── fonts/
+│   │   │   ├── icons/
+│   │   │   ├── images/
+│   │   │   └── mascot/
 │   │   ├── components/
+│   │   │   ├── ui/
+│   │   │   ├── layout/
+│   │   │   │   ├── Navbar.tsx
+│   │   │   │   ├── Sidebar.tsx
+│   │   │   │   ├── Footer.tsx
+│   │   │   │   └── AppLayout.tsx
+│   │   │   └── feedback/
 │   │   ├── features/
+│   │   │   ├── auth/
+│   │   │   ├── lessons/
+│   │   │   ├── quizzes/
+│   │   │   ├── generation/
+│   │   │   ├── exports/
+│   │   │   └── profile/
 │   │   ├── pages/
+│   │   │   ├── public/
+│   │   │   ├── auth/
+│   │   │   ├── teacher/
+│   │   │   └── errors/
 │   │   ├── services/
+│   │   │   └── apiClient.ts
+│   │   ├── hooks/
+│   │   ├── types/
+│   │   ├── utils/
 │   │   ├── styles/
-│   │   └── tests/
+│   │   │   └── globals.css
+│   │   ├── tests/
+│   │   ├── App.tsx
+│   │   └── main.tsx
 │   ├── public/
 │   ├── package.json
 │   ├── package-lock.json
@@ -221,6 +256,91 @@ eduquizai/
 ```
 
 `frontend` et `backend` sont deux projets npm indépendants. Aucun dossier `shared` n’est créé au départ. Le front-end consomme le contrat OpenAPI sans importer le code interne du back-end. Toute duplication devenue problématique pourra être traitée plus tard par génération de types depuis OpenAPI.
+
+### 6.1 Règles de rangement du front-end
+
+Cette organisation constitue la règle de référence pour savoir où créer chaque fichier :
+
+| Élément | Emplacement | Règle |
+| --- | --- | --- |
+| CSS global et directives Tailwind | `frontend/src/styles/globals.css` | Importé une seule fois dans `main.tsx`. Il contient les styles globaux, les variables CSS, les styles de base et les ajustements d’accessibilité. |
+| Styles d’un composant | Classes Tailwind dans le fichier `.tsx` du composant | Ne pas créer un fichier CSS séparé pour chaque composant, sauf si Tailwind ne permet pas d’exprimer proprement le besoin. |
+| Barre de navigation | `frontend/src/components/layout/Navbar.tsx` | Contient uniquement la navigation et ses états d’affichage. Elle est intégrée dans `AppLayout.tsx`, pas recopiée dans chaque page. |
+| Barre latérale | `frontend/src/components/layout/Sidebar.tsx` | Utilisée pour la navigation de l’espace enseignant lorsque la maquette l’exige. |
+| Structure commune des pages | `frontend/src/components/layout/AppLayout.tsx` | Assemble la barre de navigation, la barre latérale éventuelle, le contenu principal et le pied de page. Le contenu des routes est rendu avec `Outlet`. |
+| Petits composants génériques | `frontend/src/components/ui/` | Boutons, champs, cartes, badges, modales et tableaux réutilisables sans logique métier. |
+| Retours visuels génériques | `frontend/src/components/feedback/` | Notifications, messages d’erreur, états vides, chargements et barres de progression. |
+| Composants métier | `frontend/src/features/<fonctionnalité>/components/` | Un composant propre aux quiz, leçons, exports ou comptes reste dans sa fonctionnalité. |
+| Pages complètes | `frontend/src/pages/` | Une page assemble des composants et déclenche les cas d’usage ; elle ne contient pas de composant générique réutilisable. |
+| Appels HTTP génériques | `frontend/src/services/apiClient.ts` | Configuration de l’URL de l’API, envoi des cookies, traitement commun des réponses et erreurs. |
+| Appels HTTP métier | `frontend/src/features/<fonctionnalité>/services/` | Par exemple `features/quizzes/services/quizApi.ts`. Aucun appel HTTP direct dans une page ou un composant visuel. |
+| Schémas de formulaire | `frontend/src/features/<fonctionnalité>/schemas/` | Schémas Zod associés aux formulaires de la fonctionnalité. |
+| Types métier front-end | `frontend/src/features/<fonctionnalité>/types/` | Types propres à une fonctionnalité ; les types réellement transversaux vont dans `src/types/`. |
+| Hooks | `frontend/src/features/<fonctionnalité>/hooks/` | Hooks métier locaux ; seuls les hooks génériques et partagés vont dans `src/hooks/`. |
+| Logo et identité de marque | `frontend/src/assets/brand/` | Logo complet et symbole EduQuizAI au format SVG. |
+| Police auto-hébergée | `frontend/src/assets/fonts/` | Fichier variable WOFF2 de Nunito Sans et fichier de licence associé. Aucun chargement depuis Google Fonts en production. |
+| Images et icônes importées | `frontend/src/assets/images/` et `frontend/src/assets/icons/` | Ressources traitées par Vite et importées depuis TypeScript. Les icônes d’interface ordinaires proviennent de Lucide React. |
+| Illustrations de Quizzy | `frontend/src/assets/mascot/` | Variantes SVG ou WebP optimisées de la mascotte, nommées selon leur état. |
+| Fichiers publics statiques | `frontend/public/` | Favicon, manifeste et fichiers devant conserver exactement leur nom public. |
+| Routes | `frontend/src/app/router.tsx` | Définit les routes publiques, authentifiées, protégées et la page 404. |
+| Fournisseurs globaux | `frontend/src/app/providers.tsx` | Regroupe les contextes globaux utiles, sans y placer de logique métier. |
+| Tests front-end | près du fichier testé ou dans `frontend/src/tests/` | Les tests unitaires proches du code utilisent `*.test.tsx`; les utilitaires de test partagés restent dans `src/tests/`. |
+
+Chaque dossier de `features/` peut contenir uniquement les sous-dossiers nécessaires parmi `components/`, `hooks/`, `schemas/`, `services/`, `types/` et `utils/`. Il ne faut pas créer des dossiers vides seulement pour reproduire un modèle.
+
+Exemple pour la fonctionnalité quiz :
+
+```text
+frontend/src/features/quizzes/
+├── components/
+│   ├── QuizCard.tsx
+│   ├── QuizEditor.tsx
+│   └── QuestionEditor.tsx
+├── hooks/
+│   └── useQuizEditor.ts
+├── schemas/
+│   └── quizSchema.ts
+├── services/
+│   └── quizApi.ts
+├── types/
+│   └── quiz.types.ts
+└── utils/
+    └── calculateQuizScore.ts
+```
+
+Règles de dépendance du front-end :
+
+- une page peut importer `features`, `components`, `hooks`, `services`, `types` et `utils` ;
+- une fonctionnalité peut importer les composants génériques de `components/ui` et `components/feedback` ;
+- un composant générique ne doit jamais importer une fonctionnalité métier ;
+- la `Navbar` ne réalise aucun appel API direct ; elle reçoit les données nécessaires par propriétés ou contexte ;
+- toute navigation utilise React Router et toute route authentifiée passe par la protection définie dans `app/router.tsx` ;
+- `main.tsx` initialise React, importe `styles/globals.css` et monte `App` ; aucune logique métier ne doit y être ajoutée.
+
+### 6.2 Règles de rangement du back-end
+
+Le back-end est organisé par fonctionnalité métier. Chaque dossier de `backend/src/modules/` peut contenir son contrôleur, ses routes, son service, ses schémas Zod et ses tests :
+
+```text
+backend/src/modules/quizzes/
+├── quiz.controller.ts
+├── quiz.routes.ts
+├── quiz.service.ts
+├── quiz.repository.ts
+├── quiz.schemas.ts
+├── quiz.types.ts
+└── quiz.test.ts
+```
+
+- `controller` traduit HTTP vers le service métier et ne contient pas de règle métier ;
+- `service` applique les règles, les autorisations et les transactions nécessaires ;
+- `repository` centralise les accès Prisma du module ;
+- `routes` déclare les URL, les middlewares et le contrôleur ;
+- `schemas` contient les validations Zod des entrées ;
+- `infrastructure/` contient les implémentations techniques partagées pour PostgreSQL, Ollama, OpenAI et les e-mails ;
+- `middleware/` contient l’authentification, l’autorisation, la limitation de débit, la protection CSRF et le traitement des erreurs ;
+- `workers/` contient l’orchestration asynchrone des lots de génération ;
+- `app.ts` construit l’application Express testable et `server.ts` démarre le serveur.
 
 ## 7. Architecture
 
@@ -891,16 +1011,228 @@ Les noms de fichiers sont nettoyés et prévisibles, par exemple `histoire-revol
 
 L’interface est ludique et chaleureuse, inspirée par la qualité d’interaction de Duolingo sans copier ses écrans, illustrations, sons ou marque.
 
-Palette :
+Le design system est centralisé dans `frontend/src/styles/globals.css`. Les composants utilisent les variables ci-dessous directement ou à travers la configuration Tailwind ; aucune couleur arbitraire ne doit être répétée dans les composants.
 
-| Usage | Couleur |
+#### 20.1.1 Couleurs
+
+Les trois couleurs de marque obligatoires sont :
+
+```css
+:root {
+  --color-indigo: #340068;
+  --color-rose: #FF6978;
+  --color-porcelain: #FFFCF9;
+}
+```
+
+La palette complète de l’interface est :
+
+```css
+:root {
+  /* Marque */
+  --color-indigo: #340068;
+  --color-rose: #FF6978;
+  --color-porcelain: #FFFCF9;
+
+  /* Surfaces et textes */
+  --color-surface: #FFFFFF;
+  --color-surface-muted: #F6F1F8;
+  --color-text: #241332;
+  --color-text-muted: #655A6F;
+  --color-border: #87758F;
+  --color-border-subtle: #DDD5E3;
+
+  /* États sémantiques */
+  --color-success: #166534;
+  --color-warning: #92400E;
+  --color-error: #B42318;
+  --color-info: #1D4ED8;
+  --color-focus: #7C3AED;
+
+  /* États interactifs */
+  --color-indigo-hover: #27004F;
+  --color-indigo-active: #1D003B;
+  --color-rose-hover: #FF5265;
+  --color-disabled-bg: #E9E2EC;
+  --color-disabled-text: #655A6F;
+}
+```
+
+Règles d’utilisation :
+
+- `--color-porcelain` est le fond général de l’application ;
+- `--color-surface` est utilisé pour les cartes, menus, modales et champs ;
+- `--color-indigo` est la couleur principale des titres, liens et actions prioritaires ;
+- `--color-rose` sert aux accents, badges et actions secondaires ;
+- `--color-border` délimite les champs et composants interactifs ; `--color-border-subtle` est réservé aux séparateurs décoratifs qui ne sont pas indispensables à la compréhension ;
+- le blanc sur `--color-rose` est interdit pour le texte, car le contraste est insuffisant ; utiliser `--color-indigo` ou `--color-text` sur le rose ;
+- les couleurs `success`, `warning`, `error` et `info` ne doivent jamais être le seul moyen de transmettre une information ; ajouter un texte et, si utile, une icône ;
+- tout nouveau couple texte/fond doit être vérifié selon les critères de contraste du RGAA avant intégration ;
+- aucune couleur ne doit être codée directement dans un composant si un jeton du design system existe.
+
+#### 20.1.2 Typographie
+
+La police unique de l’interface est **Nunito Sans**. Elle est auto-hébergée afin que l’application fonctionne hors ligne et qu’aucune requête ne soit envoyée à un fournisseur de polices.
+
+Fichiers prévus :
+
+```text
+frontend/src/assets/fonts/
+├── NunitoSans-Variable.woff2
+└── OFL.txt
+```
+
+Déclaration globale :
+
+```css
+@font-face {
+  font-family: "Nunito Sans";
+  src: url("../assets/fonts/NunitoSans-Variable.woff2") format("woff2");
+  font-style: normal;
+  font-weight: 400 800;
+  font-display: swap;
+}
+
+:root {
+  --font-sans: "Nunito Sans", system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+body {
+  font-family: var(--font-sans);
+  font-size: 1rem;
+  line-height: 1.5;
+}
+```
+
+Graisses autorisées :
+
+| Usage | Graisse |
 | --- | --- |
-| Indigo principal | `#340068` |
-| Rose accent | `#FF6978` |
-| Fond porcelaine | `#FFFCF9` |
-| Texte très sombre complémentaire | valeur respectant le contraste |
+| Texte courant | `400` |
+| Libellés, navigation et boutons | `600` |
+| Sous-titres | `700` |
+| Titres principaux et chiffres importants | `800` |
 
-Le blanc sur `#FF6978` est interdit pour le texte, car le contraste est insuffisant. Utiliser l’indigo ou un texte très sombre sur le rose.
+Échelle typographique :
+
+| Jeton | Taille | Interligne | Usage principal |
+| --- | --- | --- | --- |
+| `text-xs` | `0.75rem` | `1rem` | métadonnées secondaires uniquement |
+| `text-sm` | `0.875rem` | `1.25rem` | aide et informations secondaires |
+| `text-base` | `1rem` | `1.5rem` | texte et champs par défaut |
+| `text-lg` | `1.125rem` | `1.75rem` | introduction et titre de carte |
+| `text-xl` | `1.25rem` | `1.75rem` | sous-section |
+| `text-2xl` | `1.5rem` | `2rem` | titre de section |
+| `text-3xl` | `1.875rem` | `2.25rem` | titre de page |
+| `text-4xl` | `2.25rem` | `2.5rem` | titre d’accueil sur grand écran |
+
+Le texte courant ne descend jamais sous `1rem` pour les informations indispensables. Les tailles sont exprimées en `rem` afin de respecter les préférences du navigateur. Les paragraphes longs sont limités à environ `70ch`.
+
+#### 20.1.3 Espacements, dimensions et mise en page
+
+L’espacement suit une base de `4px` :
+
+```css
+:root {
+  --space-1: 0.25rem;
+  --space-2: 0.5rem;
+  --space-3: 0.75rem;
+  --space-4: 1rem;
+  --space-5: 1.25rem;
+  --space-6: 1.5rem;
+  --space-8: 2rem;
+  --space-10: 2.5rem;
+  --space-12: 3rem;
+  --space-16: 4rem;
+}
+```
+
+- hauteur minimale des boutons, champs et cibles tactiles : `44px` ;
+- largeur maximale du contenu applicatif : `1280px` ;
+- largeur maximale d’un formulaire standard : `720px` ;
+- marges latérales : `16px` sur mobile, `24px` sur tablette et `32px` à partir du bureau ;
+- les points de rupture Tailwind par défaut sont conservés : `sm`, `md`, `lg`, `xl` et `2xl` ;
+- l’interface est conçue d’abord pour mobile, puis enrichie pour les écrans plus larges ;
+- aucune page ne doit provoquer de défilement horizontal à `320px` de large.
+
+#### 20.1.4 Arrondis et ombres
+
+```css
+:root {
+  --radius-sm: 0.5rem;
+  --radius-md: 0.75rem;
+  --radius-lg: 1rem;
+  --radius-xl: 1.5rem;
+  --radius-full: 9999px;
+
+  --shadow-sm: 0 1px 2px rgb(36 19 50 / 0.08);
+  --shadow-md: 0 6px 18px rgb(36 19 50 / 0.12);
+  --shadow-lg: 0 18px 40px rgb(36 19 50 / 0.16);
+}
+```
+
+- champs et petits boutons : `--radius-sm` ou `--radius-md` ;
+- boutons principaux et cartes : `--radius-md` ou `--radius-lg` ;
+- grandes modales et panneaux : `--radius-xl` ;
+- badges, avatars et indicateurs circulaires : `--radius-full` ;
+- `--shadow-sm` pour une carte, `--shadow-md` pour un menu flottant et `--shadow-lg` pour une modale ;
+- les ombres restent discrètes et ne remplacent jamais une bordure nécessaire à la compréhension.
+
+#### 20.1.5 Icônes et ressources de marque
+
+Les icônes d’interface utilisent **Lucide React** avec une taille courante de `20px` et une épaisseur cohérente de `1.75`. Importer uniquement les icônes utilisées afin de limiter le bundle.
+
+- une icône décorative reçoit `aria-hidden="true"` ;
+- un bouton composé uniquement d’une icône possède un nom accessible explicite ;
+- une icône ne remplace pas le texte d’une action importante ;
+- ne pas mélanger plusieurs bibliothèques d’icônes ;
+- les logos de marques tierces ne sont pas remplacés par une icône Lucide approximative.
+
+Ressources prévues :
+
+```text
+frontend/src/assets/
+├── brand/
+│   ├── eduquizai-logo.svg
+│   └── eduquizai-symbol.svg
+└── mascot/
+    ├── quizzy-default.svg
+    ├── quizzy-generating.svg
+    ├── quizzy-success.svg
+    ├── quizzy-error.svg
+    └── quizzy-empty.svg
+```
+
+Les SVG sont optimisés, possèdent un nom de fichier stable et ne contiennent aucun script. Les illustrations informatives disposent d’un texte alternatif ; les illustrations purement décoratives utilisent un texte alternatif vide.
+
+#### 20.1.6 États des composants
+
+Chaque composant interactif doit définir et tester les états applicables parmi :
+
+- normal ;
+- survolé ;
+- actif ;
+- focus clavier visible ;
+- désactivé ;
+- chargement ;
+- erreur ;
+- succès.
+
+Le focus utilise un contour visible de `3px` avec `--color-focus` et un décalage de `2px`. Un composant désactivé reste lisible, utilise `--color-disabled-bg` et `--color-disabled-text`, possède l’attribut HTML approprié et ne dépend jamais uniquement d’une baisse d’opacité. Pendant un chargement, le libellé reste compréhensible, l’état est annoncé et les clics multiples sont empêchés.
+
+#### 20.1.7 Mouvement
+
+```css
+:root {
+  --duration-fast: 120ms;
+  --duration-normal: 180ms;
+  --duration-slow: 240ms;
+  --ease-standard: cubic-bezier(0.2, 0, 0, 1);
+}
+```
+
+Les changements de couleur et de bordure utilisent généralement `--duration-fast`. Les menus et panneaux utilisent `--duration-normal`. `--duration-slow` est réservé aux transitions plus importantes. Lorsque `prefers-reduced-motion: reduce` est actif, les mouvements non indispensables sont supprimés ou rendus quasi instantanés.
 
 ### 20.2 Mascotte
 
@@ -1405,6 +1737,8 @@ Une fonctionnalité est terminée si :
 - [CNIL - Durées de conservation](https://www.cnil.fr/fr/les-durees-de-conservation-des-donnees)
 - [CNIL - Droit à l’effacement](https://www.cnil.fr/fr/comprendre-mes-droits/le-droit-leffacement-supprimer-vos-donnees-en-ligne)
 - [Référentiel général d’amélioration de l’accessibilité](https://accessibilite.numerique.gouv.fr/)
+- [Google Fonts - Nunito Sans](https://fonts.google.com/specimen/Nunito%2BSans)
+- [Lucide - intégration React](https://lucide.dev/guide/react/)
 - [Ollama - Modelfile](https://docs.ollama.com/modelfile)
 - [Ollama - Structured Outputs](https://docs.ollama.com/capabilities/structured-outputs)
 - [Ollama - Qwen 3.5](https://ollama.com/library/qwen3.5)
